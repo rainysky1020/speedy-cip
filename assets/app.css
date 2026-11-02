@@ -128,3 +128,14 @@
 .doc.full dt { margin-top: 14px; }
 .legal { margin: -6px 0 0; text-align: center; font-size: 12.5px; color: #8b8380; }
 .legal a { color: #8b8380; }
+
+/* 신촌 캠퍼스(딱! 한 달 완성): 전체 첫 화면의 캠퍼스 구역 제목, 오가는 길, 과정 단추 */
+.campus-h { display: flex; align-items: baseline; gap: 10px; margin: 26px 2px 0; font-size: 20px; font-weight: 900; color: var(--charcoal); font-family: var(--ko-sans); }
+.campus-h .en { order: 2; font: 800 11px var(--latin); letter-spacing: .3em; color: var(--accent-dk); }
+.campus-h + .stages { margin-top: 10px; }
+.xbook { display: block; margin-top: 16px; padding: 16px 20px; border-radius: 16px; background: #fff; border: 1px solid var(--line); text-decoration: none; font-size: 15px; color: var(--charcoal); font-family: var(--ko-sans); }
+.xbook small { display: block; font-size: 12px; color: #8b8380; margin-bottom: 2px; }
+.xbook b { font-weight: 900; margin-right: 4px; }
+.stg.cs { flex-wrap: wrap; justify-content: flex-end; max-width: 300px; }
+.gate .hero p.sm { margin-top: 8px; font-size: 12.5px; opacity: .92; }
+#view [hidden] { display: none !important; }   /* 학생에게 숨긴 교재 카드 */

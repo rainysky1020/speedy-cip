@@ -16,6 +16,15 @@
   });
   function campusTxt(cs) { return cs && cs.length ? cs.join(' · ') : '캠퍼스 미지정'; }
 
+  // 신촌 캠퍼스는 ‘딱! 한 달 완성’(입문·초급·초중급) 교재를 쓴다 — 단계 4~6, 쪽 경로 cs/…, sN/… (빌드: chinese_cip_cs/web).
+  var CS_CAMPUS = '신촌';
+  var STAGE_NAME = { 1: '1단계', 2: '2단계', 3: '3단계', 4: '입문 완성', 5: '초급 완성', 6: '초중급 완성' };
+  function stageTxt(ns) { return ns.map(function (n) { return STAGE_NAME[n] || n + '단계'; }).join(', '); }
+  function stagesFor(cs) { return cs && cs.indexOf(CS_CAMPUS) >= 0 ? [4, 5, 6] : [1, 2, 3]; }
+  function hasCS() { return me.admin || me.campuses.indexOf(CS_CAMPUS) >= 0 || me.stages.some(function (n) { return n >= 4; }); }
+  function hasMain() { return me.admin || me.campuses.some(function (c) { return c !== CS_CAMPUS; }) || me.stages.some(function (n) { return n <= 3; }); }
+  function csHome() { return !me.admin && hasCS() && !hasMain(); }   // 첫 화면을 신촌 교재로
+
   // ---------------------------------------------------------------- 약관·개인정보 (가입 화면 동의 + #/terms, #/privacy 공개 쪽)
   // 문구를 바꾸면 VER을 올린다. 가입할 때 동의한 판(VER)과 시각이 회원 정보(user metadata)에 남는다.
   var DOC_VER = '2026-10-30';
@@ -123,13 +132,31 @@
       view.querySelectorAll('[data-a]').forEach(function (el) { auds['audio/' + el.dataset.a + '.mp3'] = 1; });
       var crumbs = view.querySelector('.crumbs');
       var parts = crumbs ? crumbs.textContent.split('/').map(function (x) { return x.trim(); }).filter(Boolean) : [];
-      document.title = parts.concat('SPEEDY CIP').join(' · ');
       window.scrollTo(0, 0);
-      if (!me.teacher) view.querySelectorAll('.stages a.stage').forEach(function (a) {
-        var st = +(a.className.match(/\bs(\d)\b/) || [])[1];
-        if (me.stages.indexOf(st) < 0) { a.classList.add('locked'); a.insertAdjacentHTML('beforeend', '<span class="lock">권한 없음</span>'); }
-      });
+      var cs = !!view.querySelector('.cs');
+      document.body.classList.toggle('cs-on', cs);
+      document.body.classList.toggle('cs-teacher', cs && me.teacher);
+      document.title = parts.concat(cs ? '딱! 한 달 완성' : 'SPEEDY CIP').join(' · ');
+      onlyMine(view);
+      var home = view.querySelector('main.index');
+      if (home && path === 'index.html' && hasCS()) {              // 전체 첫 화면: 종로·강남(SPEEDY CIP) 아래에 신촌(딱! 한 달 완성)
+        var mst = home.querySelector('.stages');
+        if (mst) mst.insertAdjacentHTML('beforebegin', '<h2 class="campus-h"><span class="en">JONGNO · GANGNAM · SPEEDY CIP</span>종로 · 강남</h2>');
+        loadPage('cs/index.html').then(function (t) {
+          var box = document.createElement('div');
+          box.innerHTML = t;
+          var lv = box.querySelector('.cs-levels');
+          if (!lv || view.dataset.path !== 'index.html' || home.querySelector('.cs-levels')) return;
+          var wrap = document.createElement('div');
+          wrap.className = 'cs'; wrap.appendChild(lv);
+          home.appendChild(wrap);
+          onlyMine(wrap);
+        });
+      }
+      if (home && path === 'cs/index.html' && hasMain()) home.insertAdjacentHTML('beforeend', '<a class="xbook" href="../index.html"><small>종로·강남</small><b>SPEEDY CIP</b> 1~3단계 · 전체 첫 화면 ›</a>');
       window.cipPlayer.scan();
+      if (window.csqQuiz) window.csqQuiz(view);
+      if (window.csApply) window.csApply(view);
       return signed(imgs.concat(Object.keys(auds))).then(function () {
         view.querySelectorAll('img[data-img]').forEach(function (i) {
           if (urlCache[i.dataset.img]) i.src = urlCache[i.dataset.img].url;
@@ -148,6 +175,19 @@
         + '<p class="msg">잠시 뒤 다시 시도해 주세요. 계속되면 관리자에게 문의하세요.</p>'
         + '<p><a class="btn" href="#/">처음으로</a></p></div></div>';
     });
+  }
+
+  // 학생에게는 볼 수 있는 교재 카드만 남긴다 (선생님·관리자는 담당 캠퍼스 교재 모두).
+  //   a.stage.sN: 그 단계 / [data-st="4,5"]: 그 단계 중 하나라도 있으면 / .staff-only: 선생님·관리자만
+  function onlyMine(root) {
+    if (me.teacher) return;
+    var has = function (list) { return list.some(function (n) { return me.stages.indexOf(+n) >= 0; }); };
+    root.querySelectorAll('.stages a.stage').forEach(function (a) {
+      var st = (a.className.match(/\bs(\d)\b/) || [])[1];
+      if (st && !has([st])) a.hidden = true;
+    });
+    root.querySelectorAll('[data-st]').forEach(function (el) { if (!has(el.dataset.st.split(','))) el.hidden = true; });
+    root.querySelectorAll('.staff-only').forEach(function (el) { el.hidden = true; });
   }
 
   function addUserMenu() {
@@ -179,6 +219,9 @@
         + '<fieldset class="pick"><legend>캠퍼스</legend>' + CAMPUSES.map(function (c, i) {
           return '<label><input type="radio" name="campus" value="' + esc(c) + '" required' + (i ? '' : '') + '><span>' + esc(c) + '</span></label>';
         }).join('') + '</fieldset>'
+        + '<fieldset class="pick cs-only" hidden><legend>과정 <small>신촌</small></legend>'
+        + ['입문 완성', '초급 완성', '초중급 완성'].map(function (c) { return '<label><input type="radio" name="cs_level" value="' + c + '"><span>' + c + '</span></label>'; }).join('')
+        + '</fieldset>'
         + '<label>소속·메모 <small>선택 · 승인에 참고합니다</small><input name="note" maxlength="100" placeholder="예: 화목 저녁반"></label>'
         + agreeBlock()
         + '<button class="btn" type="submit">가입 신청</button>',
@@ -194,9 +237,15 @@
         + '<button type="button" data-mode="signup"' + (mode === 'signup' ? ' class="on"' : '') + '>회원가입</button></div>'
       : '<div class="tabs"><button type="button" data-mode="login">← 로그인으로</button></div>';
     view.innerHTML = bar() + '<div class="gate"><div class="hero home"><div class="k">CHINESE · 중국어</div><h1>SPEEDY CIP</h1>'
-      + '<p>교재를 보면서 원어민 음성을 듣는 회원 전용 웹 교재입니다.<br>가입 후 관리자 승인을 받으면 열람할 수 있습니다.</p></div>'
+      + '<p>교재를 보면서 원어민 음성을 듣는 회원 전용 웹 교재입니다.<br>가입 후 관리자 승인을 받으면 열람할 수 있습니다.</p>'
+      + '<p class="sm">종로·강남: SPEEDY CIP 1~3단계 · 신촌: 딱! 한 달 입문·초급·초중급 완성</p></div>'
       + '<div class="card">' + tabs + '<form data-form="' + mode + '">' + f + '<p class="note' + (ok ? ' ok' : '') + '" role="status">' + (note || '') + '</p></form></div>'
       + '<p class="legal"><a href="#/terms">이용약관</a> · <a href="#/privacy">개인정보 수집·이용 안내</a></p></div>';
+  }
+
+  function csNote(form) {   // 신촌 가입자는 고른 과정을 메모 앞에 붙여 승인에 참고하게 한다
+    var c = form.querySelector('input[name=campus]:checked'), l = form.querySelector('input[name=cs_level]:checked');
+    return c && c.value === CS_CAMPUS && l ? '[' + l.value + '] ' : '';
   }
 
   function submit(form) {
@@ -214,7 +263,7 @@
     } else if (mode === 'signup') {
       p = sb.auth.signUp({
         email: v('email'), password: form.elements.pw.value,
-        options: { emailRedirectTo: here, data: { name: v('name'), note: v('note'), campus: (form.querySelector('input[name=campus]:checked') || {}).value,
+        options: { emailRedirectTo: here, data: { name: v('name'), note: csNote(form) + v('note'), campus: (form.querySelector('input[name=campus]:checked') || {}).value,
           agreed: { terms: DOC_VER, privacy: DOC_VER, at: new Date().toISOString() } } }
       }).then(function (r) {
         if (r.error) return say(/registered|exists/i.test(r.error.message) ? '이미 가입된 이메일입니다. 로그인해 주세요.'
@@ -238,9 +287,10 @@
   function lockedView(st) {
     window.cipPlayer.reset();
     view.dataset.path = '';
-    view.innerHTML = bar(st + '단계') + '<div class="gate"><div class="card"><h2>' + st + '단계 열람 권한이 없습니다</h2>'
-      + '<p class="msg">지금 열람할 수 있는 과정: <b>' + me.stages.map(function (n) { return n + '단계'; }).join(', ') + '</b><br>'
-      + st + '단계가 필요하면 담당 선생님께 요청해 주세요.</p>'
+    var nm = STAGE_NAME[st] || st + '단계';
+    view.innerHTML = bar(nm) + '<div class="gate"><div class="card"><h2>' + nm + ' 열람 권한이 없습니다</h2>'
+      + '<p class="msg">지금 열람할 수 있는 과정: <b>' + stageTxt(me.stages) + '</b><br>'
+      + nm + ' 교재가 필요하면 담당 선생님께 요청해 주세요.</p>'
       + '<p class="row"><a class="btn" href="#/">처음으로</a><button class="btn ghost" type="button" data-act="recheck">권한 다시 확인</button></p></div></div>';
     addUserMenu();
   }
@@ -273,7 +323,7 @@
     view.innerHTML = bar('내 정보') + '<div class="gate"><div class="card"><h2>내 정보</h2>'
       + '<dl class="kv"><dt>이름</dt><dd>' + esc(me.profile.name || '-') + '</dd><dt>이메일</dt><dd>' + esc(me.user.email) + '</dd>'
       + '<dt>등급</dt><dd>' + role + '</dd>'
-      + (me.teacher ? '' : '<dt>열람 단계</dt><dd>' + (me.stages.length ? me.stages.map(function (n) { return n + '단계'; }).join(', ') : '승인 대기') + '</dd>')
+      + (me.teacher ? '' : '<dt>열람 단계</dt><dd>' + (me.stages.length ? stageTxt(me.stages) : '승인 대기') + '</dd>')
       + '<dt>캠퍼스</dt><dd class="cur">' + esc(me.admin ? '전체' : campusTxt(me.campuses)) + '</dd></dl>'
       + pick + '<p class="row back"><a class="lnk" href="#/">← 처음으로</a></p></div>'
       + (me.admin ? '' : '<details class="card leave"><summary>회원 탈퇴</summary>'
@@ -319,7 +369,7 @@
 
   // ---------------------------------------------------------------- 회원 관리 (선생님·전체 관리자)
   // 선생님: 학생마다 1·2·3단계 권한을 켜고 끈다. 전체 관리자: 여기에 더해 선생님 지정·해제.
-  var adminFilter = 'wait', campusFilter = '', STAGES = [1, 2, 3];
+  var adminFilter = 'wait', campusFilter = '';
   function adminView() {
     window.cipPlayer.reset();
     var tabs = [['wait', '승인 대기'], ['ok', '수강생'], ['teacher', '선생님'], ['all', '전체']];
@@ -329,7 +379,7 @@
       + '<p class="msg">' + (me.admin ? '<b>전체 관리자</b> 계정입니다. 모든 캠퍼스의 회원을 관리합니다. 선생님은 먼저 회원가입을 한 뒤, 여기서 ‘선생님 지정’을 누르고 담당 캠퍼스를 고르면 됩니다.'
         : mine.length ? '<b>' + esc(mine.join(' · ')) + '</b> 캠퍼스 담당 선생님입니다. 담당 캠퍼스의 학생만 보이고 관리할 수 있습니다.'
         : '<b>담당 캠퍼스가 아직 지정되지 않았습니다.</b> 전체 관리자에게 캠퍼스 지정을 요청해 주세요.')
-      + ' 학생 줄의 단계 단추를 누르면 그 단계가 열리거나 닫힙니다.</p>'
+      + ' 학생 줄의 단계·과정 단추를 누르면 그 교재가 열리거나 닫힙니다. (신촌 캠퍼스 학생: 입문·초급·초중급 완성)</p>'
       + (mine.length > 1 ? '<div class="cfilter"><span>캠퍼스</span>' + [''].concat(mine).map(function (c) {
           return '<button type="button" data-cfilter="' + esc(c) + '"' + (c === campusFilter ? ' class="on"' : '') + '>' + (c ? esc(c) : '전체') + '</button>';
         }).join('') + '</div>' : '')
@@ -368,10 +418,10 @@
           + '<button class="lnk" type="button" data-role="student" data-id="' + p.id + '" data-cur="' + esc(p.campuses.join(',')) + '">선생님 해제</button>'
           : '');
     } else {
-      ctl = '<div class="stg">' + STAGES.map(function (n) {
+      ctl = '<div class="stg' + (stagesFor(p.campuses)[0] > 3 ? ' cs' : '') + '">' + stagesFor(p.campuses).map(function (n) {
         var on = p.stages.indexOf(n) >= 0;
         return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" data-stage="' + n + '" data-id="' + p.id
-          + '" data-cur="' + p.stages.join(',') + '">' + n + '단계</button>';
+          + '" data-cur="' + p.stages.join(',') + '">' + STAGE_NAME[n] + '</button>';
       }).join('') + '</div>'
         + '<div class="mrow"><label class="cmp">캠퍼스 <select data-scampus data-id="' + p.id + '" data-cur="' + esc(p.campuses[0] || '') + '">'
         + (p.campuses.length ? '' : '<option value="" selected>미지정</option>')
@@ -448,11 +498,13 @@
 
   function route() {
     var path = routePath();
+    if (!/^(cs|s[4-6])\//.test(path)) document.body.classList.remove('cs-on', 'cs-teacher');   // 신촌 교재 화면 밖
     if (DOCS[path]) return docView(path);           // 약관은 로그인 없이도 볼 수 있다
     if (!me) return authView();
     if (path === 'me') return meView();
     if (!me.teacher && !me.stages.length) return pendingView();
     if (path === 'admin') return me.teacher ? adminView() : (location.hash = '#/');
+    if (path === 'index.html' && csHome()) path = 'cs/index.html';
     var st = +(path.match(/^s(\d)\//) || [])[1];
     if (st && !me.teacher && me.stages.indexOf(st) < 0) return lockedView(st);
     if (view.dataset.path === path && view.querySelector('main')) return;
@@ -486,6 +538,13 @@
   });
   view.addEventListener('change', function (ev) {
     if (ev.target.matches('[data-scampus]')) return changeCampus(ev.target);
+    if (ev.target.name === 'campus' && ev.target.type === 'radio' && ev.target.form && ev.target.form.dataset.form === 'signup') {
+      var on = ev.target.value === CS_CAMPUS;               // 신촌을 고르면 과정 칸
+      ev.target.form.querySelectorAll('.cs-only').forEach(function (f) {
+        f.hidden = !on; f.querySelectorAll('input').forEach(function (i) { i.required = on; });
+      });
+      return;
+    }
     var box = ev.target.closest('.agree');                 // 전체 동의 ↔ 항목 동의 맞추기
     if (!box) return;
     var items = box.querySelectorAll('.agree-item input'), all = box.querySelector('[data-agree-all]');

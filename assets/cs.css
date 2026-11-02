@@ -1,0 +1,164 @@
+/* 딱! 한 달 완성 (신촌 · 중국어 입문/초급/초중급) — 재조판 스타일 (웹 우선)
+   languageforyou.kr/chinese 회원판에서 SPEEDY CIP의 book.css·web.css와 한 화면에 읽힌다.
+   그쪽은 h3, h2.sec, .opener, .page, .ex, .note, .box, .blank, .pattern, table.grid 등에 전역 스타일을 주므로
+   이 교재는 그 이름들을 쓰지 않는다(section.pg, .cover, h2.sect, .part, ul.sen, table.tb …). 모든 규칙은 .cs 아래.
+   원본 1쪽 = <section class="pg" data-src="원본쪽"> 1개. 마크업 규칙은 GUIDE.md. */
+
+.cs {
+  --tc: #d38c68;            /* 표지 테라코타 */
+  --tc-dk: #a9583a;
+  --tc-tint: #fbf0ea;
+  --tc-soft: #f1d6c8;
+  --ink: #2a2522;
+  --muted: #7a706b;
+  --line: #ece2dc;
+  --py-ink: #8a5a43;        /* 병음 */
+  --red: #d2434a;
+  --ci: #c97a55; --xing: #6c7fa0; --li: #5f8f6e; --xie: #9a6b9a;
+  --ko: "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --zh: "Noto Serif SC", "SimSun", serif;
+  --py: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --latin: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  /* 공용 셸 변수 (SPEEDY CIP web.css 쪽 이름) */
+  --accent: var(--tc); --accent-dk: var(--tc-dk); --accent-tint: var(--tc-tint); --accent-soft: var(--tc-soft); --charcoal: #2a2a2c;
+  font-family: var(--ko); color: var(--ink);
+}
+.cs * { box-sizing: border-box; }
+
+/* ---------- 쪽 ---------- */
+.cs section.pg { position: relative; padding: 30px 36px 32px; font-size: 15px; line-height: 1.75; }
+.cs section.pg + section.pg { border-top: 1px solid var(--line); }
+.cs img.fig { display: block; max-width: 100%; height: auto; }
+.cs .cols { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 10px 26px; align-items: start; }
+.cs .row { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; }
+.cs small, .cs .muted { color: var(--muted); }
+.cs em { font-style: normal; color: var(--red); }
+.cs b.hl, .cs .hl { color: var(--tc-dk); }
+.cs .zh { font-family: var(--zh); font-weight: 500; }
+.cs .py { font-family: var(--py); color: var(--py-ink); }
+.cs .ko { font-family: var(--ko); }
+body.cs-no-py .cs .py:not(.keep), body.cs-no-ko .cs .sen .ko, body.cs-no-ko .cs .voc .ko { visibility: hidden; }   /* 웹: 병음·해석 가리기 (cs.js) */
+
+/* ---------- 과 표제지 ---------- */
+.cs .cover { position: relative; overflow: hidden; padding: 48px 40px 40px; min-height: 380px;
+  background: linear-gradient(160deg, #fdf6f2 0%, #f6e4da 100%); }
+.cs .cover::before { content: "CIP"; position: absolute; right: -16px; top: -46px; font: 900 220px/1 var(--latin); letter-spacing: -.04em; color: rgba(211, 140, 104, .13); pointer-events: none; }
+.cs .cover::after { content: "★"; position: absolute; right: 44px; bottom: 30px; font-size: 54px; color: rgba(42, 42, 44, .85); text-shadow: 30px -26px 0 rgba(42,42,44,.55), 52px 4px 0 rgba(42,42,44,.4); pointer-events: none; transform-origin: center; }
+.cs .cover .bk { position: relative; display: inline-block; padding: 3px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--tc-soft); font-size: 13px; font-weight: 800; color: var(--tc-dk); }
+.cs .cover .ch { position: relative; margin-top: 18px; font: 800 15px var(--latin); letter-spacing: .32em; color: var(--tc-dk); text-transform: uppercase; }
+.cs .cover .ch b { display: block; font-size: 96px; letter-spacing: -.03em; line-height: .95; color: var(--charcoal); margin-top: 6px; }
+.cs .cover ol.secs { position: relative; list-style: none; margin: 26px 0 0; padding: 16px 22px 14px; max-width: 600px; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 8px 24px rgba(120, 60, 30, .07); }
+.cs .cover ol.secs li { display: block; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 16.5px; font-weight: 700; }
+.cs .cover ol.secs li:first-child { border-top: 0; }
+.cs .cover ol.secs li > span:first-child { display: inline-block; margin-right: 14px; vertical-align: 2px; font: 800 11.5px var(--latin); letter-spacing: .12em; color: #fff; background: var(--tc); border-radius: 6px; padding: 2px 8px; }
+
+/* ---------- 섹션 제목 ---------- */
+.cs h2.sect { display: block; margin: 4px 0 18px; padding: 0 0 10px; border-bottom: 2.5px solid var(--charcoal);
+  font-size: 23px; font-weight: 900; line-height: 1.45; color: var(--charcoal); }
+.cs h2.sect .n { display: inline-block; margin-right: 12px; vertical-align: 4px; font: 800 13px var(--latin); letter-spacing: .14em; color: #fff; background: var(--tc); border-radius: 8px; padding: 4px 10px; text-transform: uppercase; }
+.cs h2.sect .zh { font-weight: 600; }
+.cs h2.sect .track, .cs h2.sect button.pa { float: right; margin: 4px 0 0 12px; }   /* 제목은 block: flex면 한국어·중국어 조각이 따로 벌어진다 */
+.cs * + h2.sect { margin-top: 34px; }
+
+/* 꼭지 표: 词 단어 / 型 문형 / 例 예문 / 写 작문 (원본의 동그라미 글자) */
+.cs .part { display: flex; align-items: center; gap: 10px; margin: 22px 0 12px; }
+.cs .part .g { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ci); color: #fff; font: 600 19px var(--zh); }
+.cs .part .t { font-size: 13px; font-weight: 800; letter-spacing: .3em; color: var(--muted); }
+.cs .part::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.cs .part.k-xing .g { background: var(--xing); } .cs .part.k-li .g { background: var(--li); } .cs .part.k-xie .g { background: var(--xie); }
+.cs .part.k-etc .g { background: var(--charcoal); }
+.cs h2.sect + .part { margin-top: 6px; }
+
+/* ---------- 단어 (词) ---------- */
+.cs ol.voc { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 0 26px; counter-reset: v var(--start, 0); }
+.cs ol.voc > li { counter-increment: v; display: grid; grid-template-columns: 22px auto auto minmax(0, 1fr); align-items: baseline; gap: 0 9px; padding: 6px 4px; border-bottom: 1px dashed var(--line); }
+.cs ol.voc > li::before { content: counter(v); font: 700 12px var(--latin); color: var(--muted); text-align: right; }
+.cs ol.voc .zh { font-size: 19px; }
+.cs ol.voc .py { font-size: 13.5px; margin-right: 2px; }
+.cs ol.voc .ko { font-size: 14px; color: #4b4440; }
+.cs ol.voc.one { --n: 1; }
+
+/* ---------- 문형 (型) ---------- */
+.cs .pat { margin: 0 0 12px; padding: 12px 18px; border-radius: 12px; border: 1.5px solid var(--xing); background: #f6f8fb; font-size: 15.5px; line-height: 1.9; }
+.cs .pat .lb { display: inline-block; margin-right: 10px; padding: 0 9px; border-radius: 6px; background: #dfe6f0; color: #3e4f6c; font-size: 13px; font-weight: 800; line-height: 24px; }
+.cs .pat .zh { font-size: 17.5px; font-weight: 700; color: var(--tc-dk); }
+.cs .pat + .pat { margin-top: -4px; }
+
+/* ---------- 예문 (例 · 型 아래 예문) ---------- */
+.cs ul.sen { list-style: none; margin: 0 0 14px; padding: 0; }
+.cs ul.sen > li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 20px; align-items: baseline; padding: 7px 0 7px 14px; border-left: 3px solid var(--tc-soft); margin-bottom: 6px; }
+.cs ul.sen > li > .zh { font-size: 19px; line-height: 1.6; }
+.cs ul.sen > li > .ko { font-size: 14.5px; color: #4b4440; }
+.cs ul.sen > li > .py { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.5; }
+.cs ul.sen > li.ab { grid-template-columns: 28px minmax(0, 1.2fr) minmax(0, 1fr); }
+.cs ul.sen > li.ab > .py { grid-column: 2 / -1; }
+.cs ul.sen .spk { font: 800 15px var(--latin); color: var(--tc-dk); }
+.cs ul.sen.plain > li { border-left: 0; padding-left: 0; }
+
+/* ---------- 설명·상자·표 ---------- */
+.cs p.nt { margin: 0 0 12px; padding-left: 20px; position: relative; }
+.cs p.nt::before { content: "※"; position: absolute; left: 0; color: var(--tc-dk); }
+.cs p.nt.plain { padding-left: 0; } .cs p.nt.plain::before { content: none; }
+.cs .bx { margin: 10px 0 16px; padding: 14px 18px; border-radius: 14px; background: var(--tc-tint); }
+.cs .bx.line { background: #fff; border: 1.5px solid var(--tc-soft); }
+.cs .bx > h4 { margin: 0 0 8px; font-size: 15px; font-weight: 800; color: var(--tc-dk); }
+.cs h4.hd { margin: 18px 0 8px; font-size: 16px; font-weight: 800; }
+.cs h4.hd .n { color: var(--tc-dk); margin-right: 6px; }
+.cs .tbw { overflow-x: auto; }
+.cs table.tb { width: 100%; border-collapse: collapse; margin: 6px 0 16px; font-size: 15px; border-top: 2.5px solid var(--charcoal); border-bottom: 1.5px solid var(--charcoal); }
+.cs table.tb th { background: var(--tc-tint); font-weight: 800; padding: 7px 8px; border: 1px solid var(--line); }
+.cs table.tb td { padding: 6px 8px; border: 1px solid var(--line); text-align: center; vertical-align: middle; }
+.cs table.tb td.l, .cs table.tb th.l { text-align: left; }
+.cs table.tb .zh { font-size: 18px; }
+.cs table.tb.py-chart td { font: 600 15px var(--py); color: var(--ink); padding: 5px 4px; }
+.cs table.tb tr > :first-child { border-left: 0; } .cs table.tb tr > :last-child { border-right: 0; }
+
+/* ---------- 문제 (写 등) ---------- */
+.cs p.q { margin: 16px 0 10px; font-weight: 700; }
+.cs p.q .qn { font-family: var(--latin); color: var(--tc-dk); margin-right: 6px; }
+.cs .item { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 6px; align-items: baseline; margin: 0 0 14px; }
+.cs .item > .no { font: 700 15px var(--latin); color: var(--xie); }
+.cs .item > .body > .ko { display: block; font-size: 15.5px; }
+.cs .item .zh.q { display: block; font-size: 18px; }
+.cs .ans { display: flex; align-items: baseline; gap: 8px; min-height: 38px; margin: 4px 0 2px; padding: 2px 6px; border-bottom: 1.5px solid #c9bdb6; font-family: var(--zh); font-size: 18px; }
+.cs .ans::before { content: "→"; font-family: var(--ko); color: var(--muted); }
+.cs .ans .pre { flex: none; } .cs .ans .fill { flex: 1; }
+.cs .bl { display: inline-block; min-width: 4em; border-bottom: 1.5px solid #8b7f78; margin: 0 4px; text-align: center; }
+.cs .bl.s { min-width: 2em; }
+.cs ol.choices { list-style: none; margin: 4px 0 10px; padding: 0; counter-reset: c; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 2px 12px; }
+.cs ol.choices > li { counter-increment: c; }
+.cs ol.choices > li::before { content: counter(c); display: inline-block; width: 1.5em; height: 1.5em; margin-right: 6px; border: 1.3px solid currentColor; border-radius: 50%; font: 700 11.5px/1.4em var(--latin); text-align: center; vertical-align: .12em; }
+.cs .figq { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 14px 22px; margin: 6px 0 14px; align-items: start; }
+
+/* ---------- 간자체 쓰기 연습 ---------- */
+.cs section.pg.writing h2.ws, .cs section.pg.writing > h2 { margin: 0 0 8px; font-size: 22px; font-weight: 900; }
+.cs .sheet { position: relative; max-width: 640px; margin: 14px auto 0; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); background: #fff; }
+.cs .sheet img.fig { width: 100%; height: 100%; }
+.cs .sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.cs .sheet-bar { display: flex; gap: 8px; justify-content: flex-end; max-width: 640px; margin: 6px auto 0; }
+.cs .sheet-bar button { border: 0; border-radius: 999px; padding: 6px 14px; font: 700 12.5px var(--ko); background: #f3ebe6; color: var(--tc-dk); cursor: pointer; }
+.cs .sheet-bar button.on { background: var(--tc); color: #fff; }
+
+/* 섹션 듣기 표시 (웹에서 단추가 됨) */
+.cs .track { font-size: 12px; color: var(--muted); }
+
+/* ---------- 휴대폰 ---------- */
+@media (max-width: 640px) {
+  .cs section.pg { padding: 22px 16px 24px; }
+  .cs .cover { padding: 34px 20px 26px; min-height: 0; }
+  .cs .cover .ch b { font-size: 72px; }
+  .cs h2.sect { font-size: 19px; }
+  .cs ol.voc { grid-template-columns: 1fr; }
+  .cs ul.sen > li { grid-template-columns: 1fr; }
+  .cs ul.sen > li.ab { grid-template-columns: 24px minmax(0, 1fr); }
+  .cs ul.sen > li.ab > .ko { grid-column: 2; }
+  .cs .cols { grid-template-columns: 1fr; }
+  .cs ol.choices { grid-template-columns: 1fr 1fr; }
+}
+
+/* 번호 없는 낱말 상자 (참고 단어 등): 한자 위, 병음·뜻 아래 */
+.cs ol.voc.plain > li { display: block; border-bottom: 0; padding: 4px 0; }
+.cs ol.voc.plain > li::before { content: none; }
+.cs ol.voc.plain > li > span { display: block; line-height: 1.5; }
+.cs ol.voc.plain .ko { font-size: 13px; }
+@media (max-width: 640px) { .cs ol.voc.plain { grid-template-columns: 1fr 1fr; } }

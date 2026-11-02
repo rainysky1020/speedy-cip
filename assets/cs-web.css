@@ -1,0 +1,91 @@
+/* 딱! 한 달 완성 (신촌 · 중국어) 웹판 화면 틀 — SPEEDY CIP web.css 위에. 교재 쪽 모양은 cs.css.
+   회원판에서는 신촌 교재 쪽을 보는 동안 app.js가 body에 cs-on을 붙인다. */
+
+.cs .brand b { color: var(--tc); }
+.cs .brand .camp { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--tc); color: #fff; font: 800 11.5px/20px var(--ko); letter-spacing: 0; vertical-align: 1px; }
+.cs .top .tg { flex: none; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; border-radius: 999px; font: 600 12.5px var(--ko); padding: 5px 12px; cursor: pointer; }
+.cs .top .tg[aria-pressed=true] { background: var(--tc); border-color: var(--tc); }
+.cs .top .tgs { display: flex; gap: 6px; margin-left: auto; }
+.cs .top .crumbs { flex: 1; min-width: 0; }
+
+/* 첫 화면·과정 목차 */
+.cs .cs-hero { background: linear-gradient(135deg, #d9977a 0%, #c87b58 100%); }
+.cs .cs-hero::after { inset: 10px; }
+.cs .cs-hero::before { content: "★"; position: absolute; right: 30px; bottom: 18px; font-size: 46px; color: #2a2a2c; text-shadow: 26px -22px 0 rgba(42,42,44,.65), 44px 6px 0 rgba(42,42,44,.45); }
+.cs .cs-hero h1 { font-family: var(--ko); }
+.cs .cs-hero h1 small { display: block; font: 800 16px var(--ko); letter-spacing: .02em; color: #2a2a2c; margin-bottom: 6px; }
+.cs h2.cg-h { display: flex; align-items: baseline; gap: 10px; margin: 26px 2px 0; font-size: 20px; font-weight: 900; color: var(--charcoal); }
+.cs h2.cg-h .en { order: 2; font: 800 11px var(--latin); letter-spacing: .3em; color: var(--tc-dk); }
+.cs .stages.three { grid-template-columns: repeat(3, 1fr); margin-top: 10px; }
+.cs .stage .n { font-family: var(--ko); font-size: 30px; letter-spacing: -.02em; margin: 8px 0 8px; }
+.cs .stage .n small { display: block; font: 800 12px var(--ko); color: var(--muted); letter-spacing: 0; margin-bottom: 2px; }
+.cs .stage .step { position: absolute; right: 18px; bottom: 14px; font: 800 11px var(--latin); letter-spacing: .15em; color: #fff; background: var(--charcoal); border-radius: 6px; padding: 2px 8px; }
+.cs .lesson .t .ko { font-size: 16px; }
+.cs .lesson .prog { flex: none; font: 800 11.5px var(--ko); border-radius: 999px; padding: 2px 9px; }
+.cs .lesson .prog:empty { display: none; }
+.cs .lesson .prog.seen { background: var(--tc-tint); color: var(--tc-dk); }
+.cs .lesson .prog.done { background: #e6f6ea; color: #2e7d4f; }
+.cs .cs-note { margin: 12px 2px 0; padding: 10px 14px; border-radius: 12px; background: #fff; border: 1px dashed var(--tc-soft); font-size: 13.5px; color: #5a514d; }
+
+/* 본문 판 */
+.cs main.book { max-width: 860px; }
+.cs main.book section.pg { width: auto; min-height: 0; }
+
+/* 선생님 도구 */
+.cs .cs-tbar { position: sticky; top: 100px; z-index: 18; max-width: 860px; margin: 12px auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 14px; background: #2a2a2c; color: #fff; box-shadow: 0 6px 18px rgba(42, 42, 44, .2); font-family: var(--ko); }
+.cs .cs-tbar .lb { font-size: 12px; font-weight: 800; letter-spacing: .2em; color: var(--tc); margin-right: 4px; }
+.cs .cs-tbar button { border: 0; border-radius: 999px; padding: 7px 14px; font: 700 12.5px var(--ko); background: #45403d; color: #fff; cursor: pointer; }
+.cs .cs-tbar button:hover { background: var(--tc-dk); }
+.cs .cs-tbar button[data-tact=reveal] { background: var(--tc); }
+
+/* 섹션 듣기·낱말 듣기 */
+.cs h2.sect button.pa { float: right; margin: 4px 0 0 12px; }
+.cs .au { cursor: pointer; border-radius: 6px; transition: background .15s; }
+.cs .au:hover { background: var(--tc-tint); }
+.cs .au.playing { background: #fbe3d6; box-shadow: inset 3px 0 0 var(--tc); }
+.cs ol.voc > li.au::after, .cs ul.sen > li.au > .zh::after { content: ""; display: inline-block; width: .9em; height: .9em; margin-left: .35em; vertical-align: -.08em; opacity: .5;
+  background: var(--tc);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3C/svg%3E") center/contain no-repeat; }
+.cs ol.voc > li.au::after { justify-self: end; }
+.cs ol.voc > li.au { grid-template-columns: 22px auto auto minmax(0, 1fr) auto; }
+
+/* ================= 연습문제 풀이 (csq.js) ================= */
+.cs input.csq-in { font: 500 18px/1.6 var(--zh); border: 0; border-bottom: 2px solid var(--tc-soft); background: transparent; padding: 2px 4px; min-width: 0; flex: 1; outline: none; color: var(--ink); max-width: 100%; }
+.cs input.csq-in:focus { border-bottom-color: var(--tc); background: var(--tc-tint); }
+.cs .bl > input.csq-in { flex: none; font-size: 16px; padding: 0 2px; }
+.cs .bl.csq-on, .cs span.csq-on { border-bottom: 0 !important; min-width: 0 !important; }
+.cs td > input.csq-in { font-size: 16px; }
+.cs .ans.csq-ok, .cs .bl.csq-ok, .cs td.csq-ok { background: #e6f6ea; }
+.cs .ans.csq-ng, .cs .bl.csq-ng, .cs td.csq-ng { background: #fdecec; }
+.cs .ans.csq-free, .cs td.csq-free { background: #fff8e1; }
+.cs .csq-sol { display: block; margin: 2px 0 8px; font: 500 16px/1.6 var(--zh); color: #b23b3b; }
+.cs span.csq-sol { display: inline; margin: 0 6px; font-size: 14px; }
+.cs .csq-free + .csq-sol { color: #8a6a00; }
+.cs .csq-free + .csq-sol::first-line { font-family: var(--zh); }
+.cs ol.csq-pick > li { cursor: pointer; border-radius: 999px; padding: 0 8px; margin-left: -8px; }
+.cs ol.csq-pick > li:hover { background: var(--tc-tint); }
+.cs ol.csq-pick > li.on { background: var(--charcoal); color: #fff; }
+.cs ol.csq-pick.csq-ok > li.on { background: #2e9e4f; }
+.cs ol.csq-pick.csq-ng > li.on { background: #d14b4b; }
+.cs ol.csq-pick.csq-ng > li.right { box-shadow: inset 0 0 0 2px #2e9e4f; }
+.cs .ox { display: inline-flex; gap: 6px; vertical-align: middle; }
+.cs .ox button { width: 34px; height: 30px; border-radius: 8px; border: 1.5px solid var(--line); background: #fff; font-size: 16px; cursor: pointer; }
+.cs .ox button.on { background: var(--charcoal); color: #fff; }
+.cs .pick { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.cs .pick button { font: 500 16px var(--zh); border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 1px 10px; cursor: pointer; }
+.cs .pick button.on { background: var(--charcoal); color: #fff; }
+.cs .csq-bar { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; padding-top: 12px; border-top: 1px dashed var(--line); }
+.cs .csq-bar button { border: 0; border-radius: 999px; padding: 8px 16px; font: 700 13px var(--ko); cursor: pointer; }
+.cs .csq-check { background: var(--tc); color: #fff; }
+.cs .csq-reset { background: #f1ebe7; color: var(--muted); }
+.cs .csq-score { font: 800 15px var(--latin); color: var(--charcoal); margin-left: 4px; }
+.cs section.pg:has(.ans[data-free]) .csq-check::after { content: " · 모범 답안"; font-weight: 500; }
+
+@media (max-width: 640px) {
+  .cs .stages.three { grid-template-columns: 1fr; }
+  .cs .cs-tbar { top: 96px; margin: 8px 8px 0; }
+  .cs .brand .camp { display: none; }
+  .cs .top .tg { padding: 4px 9px; font-size: 11.5px; }
+}

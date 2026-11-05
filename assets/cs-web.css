@@ -31,7 +31,7 @@
 .cs main.book { max-width: 860px; }
 .cs main.book section.pg { width: auto; min-height: 0; }
 
-/* 선생님 도구 */
+/* 강사 도구 */
 .cs .cs-tbar { position: sticky; top: 100px; z-index: 18; max-width: 860px; margin: 12px auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   padding: 8px 12px; border-radius: 14px; background: #2a2a2c; color: #fff; box-shadow: 0 6px 18px rgba(42, 42, 44, .2); font-family: var(--ko); }
 .cs .cs-tbar .lb { font-size: 12px; font-weight: 800; letter-spacing: .2em; color: var(--tc); margin-right: 4px; }

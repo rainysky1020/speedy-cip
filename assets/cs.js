@@ -1,7 +1,7 @@
 // 딱! 한 달 완성 (신촌 · 중국어) 웹판 보조 기능. 교재 내용은 없다. csq.js 뒤에 읽는다.
 //   1) 병음 가리기 · 해석 가리기 [data-act=py] [data-act=ko] — 한자만 보고 읽어 보기
 //   2) 간자체 쓰기: 쓰기 연습 그림(.sheet) 위에 펜으로 따라 쓰기 (단추로 켜고 끔: 켜 있는 동안은 그 그림 위에서 화면이 스크롤되지 않음)
-//   3) 선생님 도구(body.cs-teacher): 모범 답안 모두 보기 · 전체 다시 풀기
+//   3) 강사 도구(body.cs-teacher): 모범 답안 모두 보기 · 전체 다시 풀기
 //   4) 학습 기록(이 브라우저): 써 넣은 답 저장·복원, ‘정답 확인’ 기록 → 과 목록에 표시
 // 회원판(app.js)은 쪽을 넣을 때마다 window.csApply(view)를 부른다. 정적판은 읽을 때 한 번.
 (function () {
@@ -90,7 +90,7 @@
     });
   }
 
-  // ---------------------------------------------------------------- 3) 선생님 도구
+  // ---------------------------------------------------------------- 3) 강사 도구
   function revealAll(root) {
     root.querySelectorAll('section.pg').forEach(function (sec) {
       if (!sec.querySelector('[data-ans]')) return;
@@ -111,7 +111,7 @@
     if (!main || !document.body.classList.contains('cs-teacher') || root.querySelector('.cs-tbar')) return;
     var bar = document.createElement('div');
     bar.className = 'cs-tbar';
-    bar.innerHTML = '<span class="lb">선생님</span><button type="button" data-tact="reveal">모범 답안 모두 보기</button>'
+    bar.innerHTML = '<span class="lb">강사</span><button type="button" data-tact="reveal">모범 답안 모두 보기</button>'
       + '<button type="button" data-tact="reset">전체 다시 풀기</button>';
     main.parentNode.insertBefore(bar, main);
   }

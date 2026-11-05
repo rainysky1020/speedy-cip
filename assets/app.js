@@ -31,7 +31,7 @@
   var DOCS = {
     terms: ['이용약관', [
       ['제1조 (목적)', '이 약관은 SPEEDY CIP 웹 교재(이하 ‘서비스’)의 이용 조건과 절차를 정합니다.'],
-      ['제2조 (회원가입)', '가입을 신청한 뒤 담당 선생님의 승인을 받아야 교재를 볼 수 있습니다. 수강생이 아니거나 신청 내용이 사실과 다르면 승인하지 않을 수 있습니다.'],
+      ['제2조 (회원가입)', '가입을 신청한 뒤 담당 강사의 승인을 받아야 교재를 볼 수 있습니다. 수강생이 아니거나 신청 내용이 사실과 다르면 승인하지 않을 수 있습니다.'],
       ['제3조 (이용 범위)', '회원은 승인된 권의 교재를 본인의 학습 목적으로만 이용할 수 있습니다.'],
       ['제4조 (금지 행위)', '교재의 글·그림·음원을 복제, 녹음, 캡처하여 다른 사람에게 배포하거나, 계정을 다른 사람과 함께 쓰는 행위를 금지합니다. 위반하면 열람 권한이 제한될 수 있습니다.'],
       ['제5조 (저작권)', '교재와 음원의 저작권은 저작권자에게 있습니다.'],
@@ -42,10 +42,10 @@
       ['수집 항목', '(필수) 이름, 이메일, 비밀번호, 캠퍼스 · (선택) 소속·메모 · (자동) 로그인 일시 등 접속 기록'],
       ['이용 목적', '회원 확인과 로그인, 교재 열람 권한 관리(가입 승인, 캠퍼스별 관리), 비밀번호 재설정 등 안내 메일 발송'],
       ['보유 기간', '회원 탈퇴 시까지. 탈퇴하면 바로 삭제합니다. 단, 법령에 따라 보관해야 하는 정보는 그 기간 동안 보관합니다.'],
-      ['열람 범위', '회원의 이름·이메일·캠퍼스·메모는 담당 캠퍼스 선생님과 전체 관리자만 볼 수 있습니다. 비밀번호는 암호화되어 누구도 볼 수 없습니다.'],
+      ['열람 범위', '회원의 이름·이메일·캠퍼스·메모는 담당 캠퍼스 강사와 전체 관리자만 볼 수 있습니다. 비밀번호는 암호화되어 누구도 볼 수 없습니다.'],
       ['처리 위탁', 'Supabase Inc. — 회원 정보 저장과 로그인 처리 (저장 위치: 대한민국 서울)'],
       ['동의 거부', '동의하지 않을 수 있습니다. 다만 동의하지 않으면 회원가입과 교재 이용이 불가능합니다.'],
-      ['문의', '개인정보 열람·정정·삭제 요청은 다니는 캠퍼스의 담당 선생님께 해 주세요. 탈퇴는 ‘내 정보’에서 직접 할 수 있습니다.']]]
+      ['문의', '개인정보 열람·정정·삭제 요청은 다니는 캠퍼스의 담당 강사께 해 주세요. 탈퇴는 ‘내 정보’에서 직접 할 수 있습니다.']]]
   };
   function docHtml(k) {
     return DOCS[k][1].map(function (s) { return '<dt>' + s[0] + '</dt><dd>' + s[1] + '</dd>'; }).join('');
@@ -177,8 +177,8 @@
     });
   }
 
-  // 학생에게는 볼 수 있는 교재 카드만 남긴다 (선생님·관리자는 담당 캠퍼스 교재 모두).
-  //   a.stage.sN: 그 단계 / [data-st="4,5"]: 그 단계 중 하나라도 있으면 / .staff-only: 선생님·관리자만
+  // 학생에게는 볼 수 있는 교재 카드만 남긴다 (강사·관리자는 담당 캠퍼스 교재 모두).
+  //   a.stage.sN: 그 단계 / [data-st="4,5"]: 그 단계 중 하나라도 있으면 / .staff-only: 강사·관리자만
   function onlyMine(root) {
     if (me.teacher) return;
     var has = function (list) { return list.some(function (n) { return me.stages.indexOf(+n) >= 0; }); };
@@ -219,9 +219,7 @@
         + '<fieldset class="pick"><legend>캠퍼스</legend>' + CAMPUSES.map(function (c, i) {
           return '<label><input type="radio" name="campus" value="' + esc(c) + '" required' + (i ? '' : '') + '><span>' + esc(c) + '</span></label>';
         }).join('') + '</fieldset>'
-        + '<fieldset class="pick cs-only" hidden><legend>과정 <small>신촌</small></legend>'
-        + ['입문 완성', '초급 완성', '초중급 완성'].map(function (c) { return '<label><input type="radio" name="cs_level" value="' + c + '"><span>' + c + '</span></label>'; }).join('')
-        + '</fieldset>'
+        + '<fieldset class="pick want"><legend>신청 단계 <small>수강할 단계(과정) 또는 강사</small></legend>' + wantOpts('') + '</fieldset>'
         + '<label>소속·메모 <small>선택 · 승인에 참고합니다</small><input name="note" maxlength="100" placeholder="예: 화목 저녁반"></label>'
         + agreeBlock()
         + '<button class="btn" type="submit">가입 신청</button>',
@@ -243,9 +241,16 @@
       + '<p class="legal"><a href="#/terms">이용약관</a> · <a href="#/privacy">개인정보 수집·이용 안내</a></p></div>';
   }
 
-  function csNote(form) {   // 신촌 가입자는 고른 과정을 메모 앞에 붙여 승인에 참고하게 한다
-    var c = form.querySelector('input[name=campus]:checked'), l = form.querySelector('input[name=cs_level]:checked');
-    return c && c.value === CS_CAMPUS && l ? '[' + l.value + '] ' : '';
+  // 가입 때 신청 단계(캠퍼스마다 다름) 또는 강사를 꼭 고른다 → 회원 정보 want (승인 대기 명단의 단계별 보기)
+  function wantOpts(campus) {
+    if (!campus) return '<p class="msg sm">캠퍼스를 먼저 골라 주세요.</p>';
+    return stagesFor([campus]).map(function (n) { return [String(n), STAGE_NAME[n]]; }).concat([['teacher', '강사']]).map(function (o) {
+      return '<label><input type="radio" name="want" value="' + o[0] + '" required><span>' + o[1] + '</span></label>';
+    }).join('');
+  }
+  function csNote(form) {   // 신촌 가입자는 고른 과정을 메모 앞에 붙여 승인에 참고하게 한다 (예: [초급 완성])
+    var c = form.querySelector('input[name=campus]:checked'), w = form.querySelector('input[name=want]:checked');
+    return c && c.value === CS_CAMPUS && w && STAGE_NAME[w.value] ? '[' + STAGE_NAME[w.value] + '] ' : '';
   }
 
   function submit(form) {
@@ -264,6 +269,7 @@
       p = sb.auth.signUp({
         email: v('email'), password: form.elements.pw.value,
         options: { emailRedirectTo: here, data: { name: v('name'), note: csNote(form) + v('note'), campus: (form.querySelector('input[name=campus]:checked') || {}).value,
+          want: (form.querySelector('input[name=want]:checked') || {}).value,
           agreed: { terms: DOC_VER, privacy: DOC_VER, at: new Date().toISOString() } } }
       }).then(function (r) {
         if (r.error) return say(/registered|exists/i.test(r.error.message) ? '이미 가입된 이메일입니다. 로그인해 주세요.'
@@ -290,7 +296,7 @@
     var nm = STAGE_NAME[st] || st + '단계';
     view.innerHTML = bar(nm) + '<div class="gate"><div class="card"><h2>' + nm + ' 열람 권한이 없습니다</h2>'
       + '<p class="msg">지금 열람할 수 있는 과정: <b>' + stageTxt(me.stages) + '</b><br>'
-      + nm + ' 교재가 필요하면 담당 선생님께 요청해 주세요.</p>'
+      + nm + ' 교재가 필요하면 담당 강사께 요청해 주세요.</p>'
       + '<p class="row"><a class="btn" href="#/">처음으로</a><button class="btn ghost" type="button" data-act="recheck">권한 다시 확인</button></p></div></div>';
     addUserMenu();
   }
@@ -299,17 +305,39 @@
     view.dataset.path = '';
     view.innerHTML = bar() + '<div class="gate"><div class="card"><h2>승인 대기 중입니다</h2>'
       + '<p class="msg"><b>' + esc(me.user.email) + '</b> 계정으로 <b>' + esc(campusTxt(me.campuses)) + '</b> 캠퍼스에 가입 신청이 접수되었습니다.<br>'
-      + '담당 선생님이 볼 수 있는 단계를 열어 주면 교재가 열립니다. 연락을 받으면 ‘승인 확인’을 눌러 주세요.</p>'
+      + '담당 강사가 볼 수 있는 단계를 열어 주면 교재가 열립니다. 연락을 받으면 ‘승인 확인’을 눌러 주세요.</p>'
       + '<p class="row"><button class="btn" type="button" data-act="recheck">승인 확인</button>'
       + '<a class="btn ghost" href="#/me">캠퍼스 변경</a>'
       + '<button class="btn ghost" type="button" data-act="logout">로그아웃</button></p></div></div>';
+  }
+
+  // 휴강: 마지막 승인 뒤 4개월 동안 다음 단계 승인이 없으면 서버가 열람을 막는다(on_leave). 학생이 재수강을 눌러 스스로 푼다.
+  function dateTxt(t) { return t ? new Date(t).toLocaleDateString('ko-KR', { dateStyle: 'long' }) : '-'; }
+  function leaveView() {
+    window.cipPlayer.reset();
+    view.dataset.path = '';
+    view.innerHTML = bar() + '<div class="gate"><div class="card"><h2>휴강 중입니다</h2>'
+      + '<p class="msg">마지막 승인(<b>' + dateTxt(me.profile.active_at) + '</b>) 뒤 4개월 동안 다음 단계 승인이 없어 <b>휴강</b>으로 바뀌었습니다.<br>'
+      + '다시 공부하려면 ‘재수강’을 눌러 주세요. 이전에 열린 교재(<b>' + esc(stageTxt(me.stages)) + '</b>)가 바로 다시 열립니다.</p>'
+      + '<p class="row"><button class="btn" type="button" data-act="resume">재수강</button>'
+      + '<a class="btn ghost" href="#/me">내 정보</a>'
+      + '<button class="btn ghost" type="button" data-act="logout">로그아웃</button></p><p class="note" role="status"></p></div></div>';
+    document.title = '휴강 중 · SPEEDY CIP';
+  }
+  function resume(btn) {
+    btn.disabled = true;
+    sb.rpc('resume_study').then(function (r) {
+      if (r.error) { btn.disabled = false; var n = view.querySelector('.note'); n.textContent = '재수강하지 못했습니다: ' + r.error.message; n.className = 'note err'; return; }
+      view.dataset.path = ''; pageCache = {};
+      return loadMe(me.user).then(route);
+    });
   }
 
   // ---------------------------------------------------------------- 내 정보 (본인 캠퍼스 변경)
   function meView() {
     window.cipPlayer.reset();
     view.dataset.path = 'me';
-    var role = me.admin ? '전체 관리자' : me.teacher ? '선생님' : '학생';
+    var role = me.admin ? '전체 관리자' : me.teacher ? '강사' : '학생';
     var multi = me.profile.role === 'teacher';
     var pick = me.admin ? '<p class="msg">전체 관리자는 모든 캠퍼스를 관리하므로 캠퍼스를 따로 고르지 않습니다.</p>'
       : '<form data-form="campus"><fieldset class="pick"><legend>' + (multi ? '담당 캠퍼스 <small>여러 곳 고를 수 있습니다</small>' : '소속 캠퍼스') + '</legend>'
@@ -318,12 +346,12 @@
             + (me.campuses.indexOf(c) >= 0 ? ' checked' : '') + '><span>' + esc(c) + '</span></label>';
         }).join('') + '</fieldset>'
         + '<p class="msg sm">' + (multi ? '담당 캠퍼스의 학생만 보이고 관리할 수 있습니다.'
-          : '캠퍼스를 옮기면 새 캠퍼스 선생님이 관리합니다. 열람 중인 단계는 그대로 유지됩니다.') + '</p>'
+          : '캠퍼스를 옮기면 새 캠퍼스 강사가 관리합니다. 열람 중인 단계는 그대로 유지됩니다.') + '</p>'
         + '<button class="btn" type="submit">저장</button><p class="note" role="status"></p></form>';
     view.innerHTML = bar('내 정보') + '<div class="gate"><div class="card"><h2>내 정보</h2>'
       + '<dl class="kv"><dt>이름</dt><dd>' + esc(me.profile.name || '-') + '</dd><dt>이메일</dt><dd>' + esc(me.user.email) + '</dd>'
       + '<dt>등급</dt><dd>' + role + '</dd>'
-      + (me.teacher ? '' : '<dt>열람 단계</dt><dd>' + (me.stages.length ? stageTxt(me.stages) : '승인 대기') + '</dd>')
+      + (me.teacher ? '' : '<dt>열람 단계</dt><dd>' + (me.stages.length ? stageTxt(me.stages) + (me.profile.on_leave ? ' <b class="leave-t">(휴강 중)</b>' : '') : '승인 대기') + '</dd>')
       + '<dt>캠퍼스</dt><dd class="cur">' + esc(me.admin ? '전체' : campusTxt(me.campuses)) + '</dd></dl>'
       + pick + '<p class="row back"><a class="lnk" href="#/">← 처음으로</a></p></div>'
       + (me.admin ? '' : '<details class="card leave"><summary>회원 탈퇴</summary>'
@@ -367,38 +395,62 @@
     });
   }
 
-  // ---------------------------------------------------------------- 회원 관리 (선생님·전체 관리자)
-  // 선생님: 학생마다 1·2·3단계 권한을 켜고 끈다. 전체 관리자: 여기에 더해 선생님 지정·해제.
-  var adminFilter = 'wait', campusFilter = '';
+  // ---------------------------------------------------------------- 회원 관리 (강사·전체 관리자)
+  // 강사: 학생마다 1·2·3단계 권한을 켜고 끈다. 전체 관리자: 여기에 더해 강사 지정·해제.
+  // 탭: 승인 대기(단계를 꼭 골라 봄: 그 단계가 ‘다음 차례’인 학생 = 열린 가장 높은 단계 + 1, 새 가입자는 신청 단계)
+  //      · 수강생 · 휴강생(4개월 무승인, 서버 계산 on_leave) · 강사 · 전체.  이름 검색은 모든 탭에 걸린다.
+  var adminFilter = 'wait', campusFilter = '', waitStage = 0, nameQuery = '', COLS = '*,on_leave,wait_stage';
+  function waitChoices(mine) {   // 고른 캠퍼스(없으면 담당 캠퍼스 전부)의 단계 + 강사 신청(전체 관리자만)
+    var cs = campusFilter ? [campusFilter] : mine, list = [];
+    cs.forEach(function (c) { stagesFor([c]).forEach(function (n) { if (list.indexOf(n) < 0) list.push(n); }); });
+    list.sort(function (a, b) { return a - b; });
+    return me.admin ? list.concat('t') : list;
+  }
   function adminView() {
     window.cipPlayer.reset();
-    var tabs = [['wait', '승인 대기'], ['ok', '수강생'], ['teacher', '선생님'], ['all', '전체']];
+    var tabs = [['wait', '대기'], ['ok', '수강'], ['leave', '휴강'], ['teacher', '강사'], ['all', '전체']];
     var mine = me.admin ? CAMPUSES : me.campuses;
     if (mine.indexOf(campusFilter) < 0) campusFilter = '';
+    var wc = waitChoices(mine);
+    if (wc.indexOf(waitStage) < 0) waitStage = wc[0];
     view.innerHTML = bar('회원 관리') + '<main class="index admin"><div class="card wide"><h2>회원 관리</h2>'
-      + '<p class="msg">' + (me.admin ? '<b>전체 관리자</b> 계정입니다. 모든 캠퍼스의 회원을 관리합니다. 선생님은 먼저 회원가입을 한 뒤, 여기서 ‘선생님 지정’을 누르고 담당 캠퍼스를 고르면 됩니다.'
-        : mine.length ? '<b>' + esc(mine.join(' · ')) + '</b> 캠퍼스 담당 선생님입니다. 담당 캠퍼스의 학생만 보이고 관리할 수 있습니다.'
+      + '<p class="msg">' + (me.admin ? '<b>전체 관리자</b> 계정입니다. 모든 캠퍼스의 회원을 관리합니다. 강사는 먼저 회원가입(신청 단계 ‘강사’)을 한 뒤, ‘대기’ 탭의 ‘강사’에서 ‘강사 지정’을 누르고 담당 캠퍼스를 고르면 됩니다.'
+        : mine.length ? '<b>' + esc(mine.join(' · ')) + '</b> 캠퍼스 담당 강사입니다. 담당 캠퍼스의 학생만 보이고 관리할 수 있습니다.'
         : '<b>담당 캠퍼스가 아직 지정되지 않았습니다.</b> 전체 관리자에게 캠퍼스 지정을 요청해 주세요.')
-      + ' 학생 줄의 단계·과정 단추를 누르면 그 교재가 열리거나 닫힙니다. (신촌 캠퍼스 학생: 입문·초급·초중급 완성)</p>'
+      + ' 학생 줄의 단계·과정 단추를 누르면 그 교재가 열리거나 닫힙니다. 마지막 승인 뒤 4개월 동안 다음 단계가 열리지 않으면 ‘휴강’으로 옮겨지고, 학생이 직접 ‘재수강’을 눌러야 풀립니다.</p>'
       + (mine.length > 1 ? '<div class="cfilter"><span>캠퍼스</span>' + [''].concat(mine).map(function (c) {
           return '<button type="button" data-cfilter="' + esc(c) + '"' + (c === campusFilter ? ' class="on"' : '') + '>' + (c ? esc(c) : '전체') + '</button>';
         }).join('') + '</div>' : '')
-      + '<div class="tabs">' + tabs.map(function (t) { return '<button type="button" data-filter="' + t[0] + '">' + t[1] + '</button>'; }).join('')
-      + '</div><div class="list"><p class="msg">불러오는 중…</p></div></div></main>';
+      + '<div class="tabs">' + tabs.map(function (t) { return '<button type="button" data-filter="' + t[0] + '"' + (t[0] === adminFilter ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>'
+      + (adminFilter === 'wait' ? '<div class="cfilter sfilter"><span>단계</span>' + wc.map(function (n) {
+          return '<button type="button" data-sfilter="' + n + '"' + (n === waitStage ? ' class="on"' : '') + '>' + (n === 't' ? '강사' : STAGE_NAME[n]) + '</button>';
+        }).join('') + '</div>' : '')
+      + '<div class="search"><input type="search" data-search placeholder="이름으로 찾기" value="' + esc(nameQuery) + '" aria-label="이름으로 찾기"></div>'
+      + '<div class="list"><p class="msg">불러오는 중…</p></div></div></main>';
     view.dataset.path = 'admin';
     addUserMenu();
     document.title = '회원 관리 · SPEEDY CIP';
-    view.querySelectorAll('[data-filter]').forEach(function (b) { b.classList.toggle('on', b.dataset.filter === adminFilter); });
-    var q = sb.from('profiles').select('*').order('created_at', { ascending: false });
-    if (adminFilter === 'wait') q = q.eq('role', 'student').eq('stages', '{}');
-    if (adminFilter === 'ok') q = q.eq('role', 'student').neq('stages', '{}');
+    loadList();
+  }
+  var listSeq = 0;
+  function loadList() {
+    if (adminFilter === 'wait' && waitStage == null) { view.querySelector('.list').innerHTML = '<p class="msg">담당 캠퍼스가 정해지면 볼 수 있습니다.</p>'; return; }
+    var q = sb.from('profiles').select(COLS).order('created_at', { ascending: false });
+    if (adminFilter === 'wait') q = waitStage === 't' ? q.eq('role', 'student').eq('want_teacher', true).eq('stages', '{}')
+      : q.eq('role', 'student').eq('on_leave', false).eq('wait_stage', waitStage);
+    if (adminFilter === 'ok') q = q.eq('role', 'student').neq('stages', '{}').eq('on_leave', false);
+    if (adminFilter === 'leave') q = q.eq('role', 'student').eq('on_leave', true);
     if (adminFilter === 'teacher') q = q.eq('role', 'teacher');
     if (campusFilter) q = q.contains('campuses', [campusFilter]);
+    if (nameQuery) q = q.ilike('name', '%' + nameQuery.replace(/[\\%_]/g, '\\$&') + '%');
+    var seq = ++listSeq;
     q.then(function (r) {
+      if (seq !== listSeq) return;            // 검색어를 빨리 바꾸면 늦게 온 이전 결과는 버린다
       var box = view.querySelector('.list');
+      if (!box) return;
       if (r.error) { box.innerHTML = '<p class="note err">' + esc(r.error.message) + '</p>'; return; }
       var rows = r.data.filter(function (p) { return p.id !== me.user.id; });
-      if (!rows.length) { box.innerHTML = '<p class="msg">해당하는 회원이 없습니다.</p>'; return; }
+      if (!rows.length) { box.innerHTML = '<p class="msg">' + (nameQuery ? '‘' + esc(nameQuery) + '’ 이름의 회원이 없습니다.' : '해당하는 회원이 없습니다.') + '</p>'; return; }
       box.innerHTML = rows.map(memberRow).join('');
     });
   }
@@ -409,30 +461,34 @@
     if (p.role === 'admin') {
       ctl = '<span class="badge">전체 관리자</span>';
     } else if (p.role === 'teacher') {
-      ctl = '<span class="badge">선생님 · 전 단계</span>'
+      ctl = '<span class="badge">강사 · 전 단계</span>'
         + (me.admin ? '<div class="stg camp">' + CAMPUSES.map(function (c) {      // 담당 캠퍼스: 여러 곳
             var on = p.campuses.indexOf(c) >= 0;
             return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" data-tcampus="' + esc(c) + '" data-id="' + p.id
               + '" data-cur="' + esc(p.campuses.join(',')) + '">' + esc(c) + '</button>';
           }).join('') + '</div>'
-          + '<button class="lnk" type="button" data-role="student" data-id="' + p.id + '" data-cur="' + esc(p.campuses.join(',')) + '">선생님 해제</button>'
+          + '<button class="lnk" type="button" data-role="student" data-id="' + p.id + '" data-cur="' + esc(p.campuses.join(',')) + '">강사 해제</button>'
           : '');
     } else {
-      ctl = '<div class="stg' + (stagesFor(p.campuses)[0] > 3 ? ' cs' : '') + '">' + stagesFor(p.campuses).map(function (n) {
+      ctl = (p.on_leave ? '<span class="badge leave">휴강 중 · 학생 재수강 대기</span>' : '')
+        + '<div class="stg' + (stagesFor(p.campuses)[0] > 3 ? ' cs' : '') + '">' + stagesFor(p.campuses).map(function (n) {
         var on = p.stages.indexOf(n) >= 0;
-        return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" data-stage="' + n + '" data-id="' + p.id
-          + '" data-cur="' + p.stages.join(',') + '">' + STAGE_NAME[n] + '</button>';
+        return '<button type="button" class="' + (on ? 'on' : '') + (n === p.wait_stage && !p.on_leave ? ' next' : '') + '" aria-pressed="' + on + '" data-stage="' + n + '" data-id="' + p.id
+          + '" data-cur="' + p.stages.join(',') + '"' + (p.on_leave && !on ? ' disabled title="휴강 중에는 새 단계를 열 수 없습니다"' : '') + '>' + STAGE_NAME[n] + '</button>';
       }).join('') + '</div>'
         + '<div class="mrow"><label class="cmp">캠퍼스 <select data-scampus data-id="' + p.id + '" data-cur="' + esc(p.campuses[0] || '') + '">'
         + (p.campuses.length ? '' : '<option value="" selected>미지정</option>')
         + CAMPUSES.map(function (c) { return '<option' + (p.campuses[0] === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('')
         + '</select></label>'
-        + (me.admin ? '<button class="lnk" type="button" data-role="teacher" data-id="' + p.id + '">선생님 지정</button>' : '') + '</div>';
+        + (me.admin ? '<button class="lnk" type="button" data-role="teacher" data-id="' + p.id + '">강사 지정</button>' : '') + '</div>';
     }
+    var st = p.role !== 'student' ? ''
+      : p.want_teacher && !p.stages.length ? '<span class="tbadge">강사 신청</span>'
+      : !p.stages.length && p.want_stage ? '<span class="want">신청: ' + esc(STAGE_NAME[p.want_stage] || p.want_stage) + '</span>' : '';
     return '<div class="mem"><div class="info"><b>' + esc(p.name || '(이름 없음)') + '</b>'
-      + (p.role !== 'admin' ? '<span class="cbadge' + (p.campuses.length ? '' : ' none') + '">' + esc(campusTxt(p.campuses)) + '</span>' : '')
+      + (p.role !== 'admin' ? '<span class="tags"><span class="cbadge' + (p.campuses.length ? '' : ' none') + '">' + esc(campusTxt(p.campuses)) + '</span>' + st + '</span>' : '')
       + '<span>' + esc(p.email) + '</span>' + (p.note ? '<span class="memo">' + esc(p.note) + '</span>' : '')
-      + '<small>가입 ' + d + '</small></div><div class="ctl">' + ctl + '</div></div>';
+      + '<small>가입 ' + d + (p.role === 'student' && p.stages.length && p.active_at ? ' · 마지막 승인 ' + dateTxt(p.active_at) : '') + '</small></div><div class="ctl">' + ctl + '</div></div>';
   }
 
   // 저장 후 그 줄만 다시 그린다. 지금 탭 조건에서 벗어나면(예: 대기 → 수강생) 흐리게 한 뒤 뺀다.
@@ -446,7 +502,7 @@
       : sb.from('profiles').update(patch).eq('id', id);
     write.then(function (u) {
       if (u.error) return u;
-      return sb.from('profiles').select('*').eq('id', id);
+      return sb.from('profiles').select(COLS).eq('id', id);
     }).then(function (r) {
       if (r.error) { alert('바꾸지 못했습니다: ' + r.error.message); btn.disabled = false; if (btn.dataset.cur != null && btn.tagName === 'SELECT') btn.value = btn.dataset.cur; return; }
       if (!r.data.length) {   // 담당 밖 캠퍼스로 옮겨져 이제 볼 수 없음
@@ -458,8 +514,9 @@
       if (campusFilter && p.campuses.indexOf(campusFilter) < 0) { row.outerHTML = memberRow(p).replace('class="mem"', 'class="mem moved"'); return; }
       var keep = adminFilter === 'all'
         || (adminFilter === 'teacher' && p.role === 'teacher')
-        || (adminFilter === 'wait' && p.role === 'student' && !p.stages.length)
-        || (adminFilter === 'ok' && p.role === 'student' && p.stages.length > 0);
+        || (adminFilter === 'wait' && p.role === 'student' && !p.on_leave && (waitStage === 't' ? p.want_teacher && !p.stages.length : p.wait_stage === waitStage))
+        || (adminFilter === 'ok' && p.role === 'student' && p.stages.length > 0 && !p.on_leave)
+        || (adminFilter === 'leave' && p.role === 'student' && p.on_leave);
       if (keep) row.outerHTML = memberRow(p);
       else { row.outerHTML = memberRow(p).replace('class="mem"', 'class="mem moved"'); }
     });
@@ -488,7 +545,7 @@
   // ---------------------------------------------------------------- 흐름
   function loadMe(user) {
     return Promise.all([
-      sb.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+      sb.from('profiles').select('*,on_leave').eq('id', user.id).maybeSingle(),
       sb.rpc('is_admin')
     ]).then(function (r) {
       var p = r[0].data || {}, admin = r[1].data === true;
@@ -503,6 +560,7 @@
     if (!me) return authView();
     if (path === 'me') return meView();
     if (!me.teacher && !me.stages.length) return pendingView();
+    if (!me.teacher && me.profile.on_leave) return leaveView();
     if (path === 'admin') return me.teacher ? adminView() : (location.hash = '#/');
     if (path === 'index.html' && csHome()) path = 'cs/index.html';
     var st = +(path.match(/^s(\d)\//) || [])[1];
@@ -536,13 +594,17 @@
     if (ev.target.dataset.form === 'leave') return leave(ev.target);
     submit(ev.target);
   });
+  var searchTimer;
+  view.addEventListener('input', function (ev) {      // 회원 관리: 이름 검색 (목록만 다시 불러온다 — 입력칸 포커스 유지)
+    if (!ev.target.matches('[data-search]')) return;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { nameQuery = ev.target.value.trim(); loadList(); }, 300);
+  });
   view.addEventListener('change', function (ev) {
     if (ev.target.matches('[data-scampus]')) return changeCampus(ev.target);
     if (ev.target.name === 'campus' && ev.target.type === 'radio' && ev.target.form && ev.target.form.dataset.form === 'signup') {
-      var on = ev.target.value === CS_CAMPUS;               // 신촌을 고르면 과정 칸
-      ev.target.form.querySelectorAll('.cs-only').forEach(function (f) {
-        f.hidden = !on; f.querySelectorAll('input').forEach(function (i) { i.required = on; });
-      });
+      var fs = ev.target.form.querySelector('fieldset.want');   // 캠퍼스에 맞는 신청 단계로 바꾼다
+      fs.innerHTML = fs.querySelector('legend').outerHTML + wantOpts(ev.target.value);
       return;
     }
     var box = ev.target.closest('.agree');                 // 전체 동의 ↔ 항목 동의 맞추기
@@ -552,18 +614,20 @@
     else all.checked = [].every.call(items, function (i) { return i.checked; });
   });
   view.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-mode],[data-act],[data-filter],[data-cfilter],[data-stage],[data-tcampus],[data-role],a[href]');
+    var t = ev.target.closest('[data-mode],[data-act],[data-filter],[data-cfilter],[data-sfilter],[data-stage],[data-tcampus],[data-role],a[href]');
     if (!t) return;
     if (t.dataset.mode) return authView(t.dataset.mode);
+    if (t.dataset.sfilter) { waitStage = t.dataset.sfilter === 't' ? 't' : +t.dataset.sfilter; return adminView(); }
     if (t.dataset.filter) { adminFilter = t.dataset.filter; return adminView(); }
     if (t.dataset.cfilter != null) { campusFilter = t.dataset.cfilter; return adminView(); }
     if (t.dataset.stage) return toggleStage(t);
     if (t.dataset.tcampus) return toggleTeacherCampus(t);
     if (t.dataset.role === 'teacher') return saveMember(t, { role: 'teacher' },
-      '이 회원을 선생님으로 지정할까요? 모든 단계를 볼 수 있고, 담당 캠퍼스 학생에게 단계 권한을 줄 수 있게 됩니다.\n(지금 캠퍼스가 담당 캠퍼스로 지정되며, 나중에 바꿀 수 있습니다)');
+      '이 회원을 강사로 지정할까요? 모든 단계를 볼 수 있고, 담당 캠퍼스 학생에게 단계 권한을 줄 수 있게 됩니다.\n(지금 캠퍼스가 담당 캠퍼스로 지정되며, 나중에 바꿀 수 있습니다)');
     if (t.dataset.role === 'student') return saveMember(t, { role: 'student', campuses: (t.dataset.cur || '').split(',').filter(Boolean).slice(0, 1) },
-      '선생님 권한을 해제할까요? 학생 계정으로 돌아가며(캠퍼스는 한 곳만 남습니다), 볼 수 있는 단계는 따로 열어 주어야 합니다.');
+      '강사 권한을 해제할까요? 학생 계정으로 돌아가며(캠퍼스는 한 곳만 남습니다), 볼 수 있는 단계는 따로 열어 주어야 합니다.');
     if (t.dataset.act === 'logout') return sb.auth.signOut();
+    if (t.dataset.act === 'resume') return resume(t);
     if (t.dataset.act === 'recheck') { view.dataset.path = ''; return loadMe(me.user).then(route); }
     var href = t.getAttribute('href');
     if (/^#sec\d+$/.test(href)) {                     // 꼭지 바로가기

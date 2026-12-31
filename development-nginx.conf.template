@@ -1,0 +1,11 @@
+server {
+  listen 80;
+  server_name _;
+  root /usr/share/nginx/html;
+  location = /dev-config.js {
+    default_type application/javascript;
+    add_header Cache-Control "no-store";
+    return 200 'window.devSupabase = Object.freeze({url:"${NEXT_PUBLIC_SUPABASE_URL}", key:"${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}"});';
+  }
+  location / { try_files $uri $uri/ =404; }
+}

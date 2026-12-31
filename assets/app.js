@@ -1,8 +1,8 @@
 // SPEEDY CIP 회원판: 로그인 → 승인 확인 → Supabase 비공개 버킷에서 쪽·그림·음원을 받아 보여 준다.
 // 이 파일과 index.html에는 교재 내용이 없다. 접근 제한은 Supabase 쪽 보안 규칙(RLS)이 맡는다.
 (function () {
-  var SUPABASE_URL = 'https://pqlnjtlxfuyvrjiuskqt.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_enXOjInUlT6T7ycB89UMwQ_ARx3KGTL';   // 공개용 키
+  var SUPABASE_URL = window.devSupabase.url;
+  var SUPABASE_KEY = window.devSupabase.key;   // 공개용 키
   var BUCKET = 'cip', TTL = 6 * 3600;
 
   var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
